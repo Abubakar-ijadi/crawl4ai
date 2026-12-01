@@ -1,0 +1,210 @@
+<title>Agent Content Bank 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: research report a marketing team will mine for months
+   IDEA an editor's wall chart: every idea pinned as one cell, grouped by category, darker = more demand
+   PICTURE the 144-cell demand map; yellow marks the top-20 picks; click a category to filter the bank
+   COLOUR white ground, black ink, concrete #d8d8d4 planes, safety yellow #ffe600 only for the top 20
+   TYPE Hanken Grotesk 600 for display, Hanken Grotesk 400 for text
+   LAYOUT laptop: title + figures across the top, map full width below; phone: title, figures, map, then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#efeeea);--mute:light-dark(#5d5d58,#a9a8a2);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#efefec,#252523);--hi:#ffe600;--hiink:#111110}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:inherit;text-underline-offset:2px}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 12px}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:22px 0 8px;font-weight:600}
+.lede{font-size:18px;max-width:62ch;margin:0}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.fig1{padding:12px 0;border-bottom:1px solid var(--line)}
+.fig1 b{display:block;font-size:clamp(30px,3.4vw,42px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.fig1 span{font-size:14px;color:var(--mute)}
+.fig1:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}.fig1:nth-child(even){padding-left:16px}
+.map{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 18px}
+.mcat{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
+.mcat .nm{font-size:13px;font-weight:600;display:block;margin-bottom:5px;line-height:1.2;min-height:2.4em}
+.cells{display:flex;flex-wrap:wrap;gap:3px}
+.cell{width:19px;height:19px;border:1px solid var(--line);position:relative}
+.cell.top{outline:3px solid var(--hi);outline-offset:-3px}
+.cell.ij::after{content:"";position:absolute;right:2px;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--bg)}
+.mcat:hover .nm,.mcat.on .nm{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:14px;color:var(--mute);align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav a{padding:8px 12px;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+nav a:hover{background:var(--plane)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.plane{background:var(--plane)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.src{font-size:13px;color:var(--mute)}
+.src a{color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+ol.tr{padding-left:22px;margin:0}ol.tr li{margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+select,input[type=search]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);border-radius:2px;min-height:44px}
+input[type=search]{flex:1 1 220px}
+label.ck{display:flex;gap:6px;align-items:center;font-size:15px;white-space:nowrap;min-height:44px}
+.count{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.idea{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:12px}
+.idea .no{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
+.idea .t{font-weight:600;font-size:17px;line-height:1.3}
+.idea .hk{margin:4px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.chip{border:1px solid var(--line);padding:1px 8px;border-radius:2px}
+.chip.y{background:var(--hi);color:var(--hiink);border-color:var(--hi);font-weight:600}
+.sc{text-align:right}.sc b{font-size:24px;display:block;line-height:1;font-variant-numeric:tabular-nums}.sc span{font-size:12px;color:var(--mute)}
+details{margin-top:6px;font-size:14px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;margin:8px 0 0}dt{color:var(--mute)}dd{margin:0}
+.picks{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.picks li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px}
+.picks li::before{counter-increment:p;content:counter(p);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.picks li:nth-child(-n+5)::before{background:var(--hi);color:var(--hiink);text-align:center;height:30px;line-height:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.card{border-top:2px solid var(--ink);padding-top:10px}
+.card b{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.err{padding:20px;border:1px solid var(--line)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:0 0 7.5em}.idea{grid-template-columns:36px minmax(0,1fr) 44px}.map{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Insurance Agent Content Bank 2027</h1>
+   <p class="lede">Agents' loudest 2026 pains are rate-increase anger, captive pay cuts and leads that never pick up. The new FCC opt-out rule and the end of Medicare AEP on Dec 7 make compliance and retention the first things to publish.</p>
+   <p class="meta" id="meta">Research for Ijadi (ijadi.io) as of Dec 1, 2026 &middot; planning window Dec 2026 to Nov 2027</p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="map" id="map" aria-label="Demand map of all ideas by category"></div>
+ <div class="legend"><span><i style="background:var(--ink)"></i>Demand 9-10</span><span><i style="background:color-mix(in srgb,var(--ink) 55%,var(--bg))"></i>7-8</span><span><i style="background:color-mix(in srgb,var(--ink) 22%,var(--bg))"></i>6 or less</span><span><i style="outline:3px solid var(--hi);outline-offset:-3px"></i>Top-20 pick</span><span>Small dot: Ijadi tie-in</span><span>Click a category to filter the bank</span></div>
+</div></header>
+
+<nav><div class="wrap"><a href="#research">Research</a><a href="#bank">Idea bank</a><a href="#picks">Priority picks</a><a href="#calendar">30-day calendar</a><a href="#gaps">Gaps &amp; caveats</a><a href="#sources">Sources</a></div></nav>
+
+<section class="band" id="research"><div class="wrap">
+ <h2>Pain &amp; Desire Map: 25 problems agents keep raising</h2>
+ <p class="note">Frequency counts distinct signals found in this research, not prevalence across all agents. Reddit scores and dates were observed Dec 1, 2026.</p>
+ <div class="scroll"><table class="stack" id="pains"><thead><tr><th>#</th><th>Problem</th><th>Frequency</th><th>Intensity</th><th>Who feels it</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+ <div class="two" style="margin-top:28px">
+  <div><h3>15 outcomes agents want</h3><div class="scroll"><table class="stack" id="desires"><thead><tr><th>#</th><th>Outcome</th><th>Frequency</th><th>Evidence</th></tr></thead><tbody></tbody></table></div></div>
+  <div><h3>Top 10 trending topics right now</h3><ol class="tr" id="trends"></ol></div>
+ </div>
+ <h3>What performs where</h3>
+ <div class="cards" id="platforms"></div>
+ <h3>How this was researched</h3>
+ <ul class="note" id="method"></ul>
+</div></section>
+
+<section class="band plane" id="bank"><div class="wrap">
+ <h2 id="bankh">Idea bank</h2>
+ <div class="ctl">
+  <input type="search" id="q" placeholder="Search titles, hooks, sources" aria-label="Search ideas">
+  <select id="fcat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="fseg" aria-label="Segment"><option value="">All segments</option><option>New</option><option>Established</option><option>Owner</option><option>Captive</option><option>Indep</option></select>
+  <select id="flob" aria-label="Line of business"><option value="">All lines</option><option>P&amp;C</option><option>Auto</option><option>Home</option><option>Commercial</option><option>Life</option><option>FE</option><option>Medicare</option><option>Health/ACA</option></select>
+  <select id="fsort" aria-label="Sort"><option value="score">Sort: demand</option><option value="n">Sort: number</option></select>
+  <label class="ck"><input type="checkbox" id="fij"> Ijadi tie-in</label>
+  <label class="ck"><input type="checkbox" id="fcomp"> Needs legal review</label>
+  <label class="ck"><input type="checkbox" id="ftime"> Timely only</label>
+ </div>
+ <div class="count" id="count"></div>
+ <div id="list"></div>
+</div></section>
+
+<section class="band" id="picks"><div class="wrap">
+ <h2>Produce these 20 first</h2>
+ <p class="note">Ranked by demand × ease × brand fit. The first five are time-sensitive this month.</p>
+ <ol class="picks" id="top20"></ol>
+ <div class="two" style="margin-top:28px">
+  <div><h3>5 lead magnets</h3><div id="magnets"></div></div>
+  <div><h3>5 recurring series</h3><div id="series"></div></div>
+ </div>
+</div></section>
+
+<section class="band plane" id="calendar"><div class="wrap">
+ <h2>30 days: Dec 2 to Dec 31, 2026</h2>
+ <p class="note">Numbers are idea-bank rows. Key dates: AEP ends Dec 7 &middot; HealthCare.gov enrollment ends Dec 15 &middot; MA Open Enrollment opens Jan 1 &middot; FCC 26-67 in effect since Nov 25.</p>
+ <div class="scroll"><table class="stack" id="cal"><thead><tr><th>Date</th><th>Theme</th><th>LinkedIn</th><th>Facebook</th><th>Instagram</th><th>YouTube</th><th>Blog</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="gaps"><div class="wrap">
+ <div class="two">
+  <div><h2>3 gaps Ijadi could own</h2><div id="gapl"></div></div>
+  <div><h2>3 assumptions to check</h2><div id="assl"></div></div>
+ </div>
+</div></section>
+
+<section class="band plane" id="sources"><div class="wrap">
+ <h2>Sources</h2>
+ <p class="note">Labels: Reddit, observed &middot; Reddit, date est. (from post-ID order) &middot; publisher URL, not opened &middot; secondary &middot; older / pre-2025. Re-check P and S items against the primary page before publishing a number.</p>
+ <div class="scroll"><table class="stack" id="srcs"><thead><tr><th>Key</th><th>Source</th><th>Date</th><th>Verification</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<script>
+{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const tone=s=>s>=9?'var(--ink)':s>=7?'color-mix(in srgb,var(--ink) 55%,var(--bg))':'color-mix(in srgb,var(--ink) 22%,var(--bg))';
+let D,state={cat:''};
+const srcLink=(k,short)=>{const s=D.sources[k];if(!s)return '';const lab=short?s.label.replace(/^r\/InsuranceAgent: /,'r/InsuranceAgent: ').slice(0,90):s.label;return `<a href="${E(s.url)}" target="_blank" rel="noopener">${E(lab)}</a> (${E(s.date)})`};
+const srcs=(ks,short=true)=>ks.map(k=>srcLink(k,short)).join('; ');
+const isY=i=>i.ijadi.toLowerCase()!=='none';
+function render(){
+ const q=$('q').value.trim().toLowerCase(),seg=$('fseg').value,lob=$('flob').value,cat=$('fcat').value;
+ let L=D.ideas.filter(i=>(!cat||String(i.cat)===cat)&&(!seg||i.seg.includes(seg))&&(!lob||i.lob.includes(lob)||i.lob==='All')
+  &&(!$('fij').checked||isY(i))&&(!$('fcomp').checked||i.comp.startsWith('Y'))&&(!$('ftime').checked||i.timing==='Timely')
+  &&(!q||(i.title+' '+i.hook+' '+i.cta+' '+i.pain+' '+i.ev.map(k=>D.sources[k].label).join(' ')).toLowerCase().includes(q)));
+ L=L.slice().sort($('fsort').value==='n'?(a,b)=>a.n-b.n:(a,b)=>b.score-a.score||a.n-b.n);
+ $('count').textContent=`${L.length} of ${D.ideas.length} ideas`;
+ const top=new Set(D.top20.map(t=>t.n));
+ $('list').innerHTML=L.length?L.map(i=>`<article class="idea" id="idea-${i.n}"><div class="no">#${i.n}</div><div>
+  <div class="t">${E(i.title)}</div><p class="hk">“${E(i.hook)}”</p>
+  <div class="chips"><span class="chip">${E(i.catName)}</span><span class="chip">${E(i.seg)}</span><span class="chip">${E(i.lob)}</span><span class="chip">${E(i.fmt)}</span><span class="chip">${E(i.platform)}</span><span class="chip">${E(i.timing)}</span>${top.has(i.n)?'<span class="chip y">Top 20</span>':''}${i.comp.startsWith('Y')?'<span class="chip">Legal review</span>':''}${isY(i)?'<span class="chip">Ijadi tie-in</span>':''}</div>
+  <details><summary>CTA, evidence, tie-in, compliance</summary><dl><dt>Addresses</dt><dd>${E(i.pain)}</dd><dt>CTA</dt><dd>${E(i.cta)}</dd><dt>Evidence</dt><dd class="src">${srcs(i.ev)}</dd><dt>Ijadi tie-in</dt><dd>${E(i.ijadi)}</dd><dt>Compliance</dt><dd>${E(i.comp)}</dd></dl></details>
+ </div><div class="sc"><b>${i.score}</b><span>demand</span></div></article>`).join(''):'<p>No ideas match these filters. Clear a filter to see more.</p>';
+ document.querySelectorAll('.mcat').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+}
+function boot(d){
+ D=d;const I=D.ideas,top=new Set(D.top20.map(t=>t.n));
+ const ij=I.filter(isY).length,cy=I.filter(i=>i.comp.startsWith('Y')).length;
+ $('figs').innerHTML=[[I.length,'content ideas in 22 categories'],[D.pains.length,'agent pains mapped with sources'],[`${ij} \u00b7 ${Math.round(100*ij/I.length)}%`,'ideas with an Ijadi tie-in (cap 20%)'],[cy,'ideas flagged for legal review']].map(f=>`<div class="fig1"><b>${E(f[0])}</b><span>${E(f[1])}</span></div>`).join('');
+ const cats=Object.entries(D.cats);
+ $('map').innerHTML=cats.map(([c,nm])=>`<button class="mcat" data-c="${E(c)}" aria-label="Filter to ${E(nm)}"><span class="nm">${E(nm)}</span><span class="cells">${I.filter(i=>String(i.cat)===c).map(i=>`<span class="cell${top.has(i.n)?' top':''}${isY(i)?' ij':''}" style="background:${tone(i.score)}" title="#${i.n} ${E(i.title)} (demand ${i.score})"></span>`).join('')}</span></button>`).join('');
+ $('map').addEventListener('click',e=>{const b=e.target.closest('.mcat');if(!b)return;$('fcat').value=$('fcat').value===b.dataset.c?'':b.dataset.c;render();$('bank').scrollIntoView({behavior:'smooth'})});
+ $('fcat').insertAdjacentHTML('beforeend',cats.map(([c,nm])=>`<option value="${E(c)}">${E(nm)}</option>`).join(''));
+ ['q','fcat','fseg','flob','fsort','fij','fcomp','ftime'].forEach(id=>$(id).addEventListener('input',render));
+ $('bankh').textContent=`Idea bank: ${I.length} ideas`;
+ $('pains').tBodies[0].innerHTML=D.pains.map(p=>`<tr><td class="n" data-l="#">${E(p.id)}</td><td data-l="Problem"><b>${E(p.problem)}</b></td><td data-l="Frequency">${E(p.freq)}</td><td data-l="Intensity">${E(p.intensity)}</td><td data-l="Who">${E(p.who)}</td><td data-l="Evidence" class="src">${srcs(p.ev)}</td></tr>`).join('');
+ $('desires').tBodies[0].innerHTML=D.desires.map(p=>`<tr><td class="n" data-l="#">${E(p.id)}</td><td data-l="Outcome"><b>${E(p.outcome)}</b></td><td data-l="Frequency">${E(p.freq)}</td><td data-l="Evidence" class="src">${srcs(p.ev)}</td></tr>`).join('');
+ $('trends').innerHTML=D.trends.map(t=>`<li><b>${E(t.title)}.</b> ${E(t.text)} <span class="src">${srcs(t.ev)}</span></li>`).join('');
+ $('platforms').innerHTML=D.platforms.map(p=>`<div class="card"><b>${E(p.name)}</b>${E(p.text)}<div class="src">${srcs(p.ev)}</div></div>`).join('');
+ $('method').innerHTML=D.method.map(m=>`<li>${E(m)}</li>`).join('');
+ const byn=Object.fromEntries(I.map(i=>[i.n,i]));
+ $('top20').innerHTML=D.top20.map(t=>{const i=byn[t.n];return `<li><div><a href="#idea-${i.n}" data-n="${i.n}"><b>#${i.n} ${E(i.title)}</b></a><div class="note">${E(t.why)} Demand ${i.score}. ${srcLink(i.ev[0],true)}</div></div></li>`}).join('');
+ $('top20').addEventListener('click',e=>{const a=e.target.closest('a[data-n]');if(!a)return;['q','fcat','fseg','flob'].forEach(id=>$(id).value='');['fij','fcomp','ftime'].forEach(id=>$(id).checked=false);$('fsort').value='n';render()});
+ $('magnets').innerHTML=D.magnets.map(m=>`<div class="card" style="margin-bottom:16px"><b>${E(m.name)}</b>${E(m.text)}</div>`).join('');
+ $('series').innerHTML=D.series.map(m=>`<div class="card" style="margin-bottom:16px"><b>${E(m.name)} · ${E(m.where)}</b>${E(m.text)}</div>`).join('');
+ const H=['Date','Theme','LinkedIn','Facebook','Instagram','YouTube','Blog'];
+ $('cal').tBodies[0].innerHTML=D.calendar.map(r=>`<tr>${r.map((c,j)=>`<td data-l="${H[j]}"${j===0?' class="n"':''}>${j===1?'<b>'+E(c)+'</b>':E(c)}</td>`).join('')}</tr>`).join('');
+ $('gapl').innerHTML=D.gaps.map((g,k)=>`<h3>${k+1}. ${E(g.title)}</h3><p>${E(g.text)}</p><p class="src">${srcs(g.ev)}</p>`).join('');
+ $('assl').innerHTML=D.assumptions.map((a,k)=>`<h3>${k+1}. ${E(a.title)}</h3><p>${E(a.text)}</p>`).join('');
+ $('srcs').tBodies[0].innerHTML=Object.entries(D.sources).map(([k,s])=>`<tr><td data-l="Key">${E(k)}</td><td data-l="Source"><a href="${E(s.url)}" target="_blank" rel="noopener">${E(s.label)}</a></td><td data-l="Date">${E(s.date)}</td><td data-l="Check">${E(D.ver[s.ver])}</td></tr>`).join('');
+ render();
+}
+fetch('bank.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(boot).catch(()=>{$('list').innerHTML='<p class="err">The idea data didn\'t load. Reload the page to try again.</p>'});
+}
+</script>
