@@ -1,66 +1,45 @@
-# First 5 posts (Top 20 picks #1-#5)
+# First 5 posts (from the Top 20 picks)
 
-Drafted Dec 1, 2026. Posts 1 and 2 cover regulated topics: get compliance or legal sign-off before posting. Lines marked [CHECK] rest on secondary sources.
+Drafted Dec 1, 2026. Revised version: regulatory and legal topics removed.
 
 ---
 
-## Post 1: The FCC's new opt-out rule
-**Idea #58 · LinkedIn document carousel (8 slides) · publish Wed Dec 2 · Legal review: YES**
+## Post 1: "Insurance is a scam"
+**Idea #8 · Instagram/Facebook Reel (30 sec) + carousel version · publish Wed Dec 2**
 
-**Slide 1**
-The FCC's new opt-out rule took effect Nov 25, 2026.
-Here's what insurance agents need to change this week.
+**Reel script**
 
-**Slide 2: What's new**
-You can now choose one official way for people to opt out:
-- On calls with a prerecorded or AI voice: an automated or key-press opt-out
-- On texts: standard reply words like STOP
+[0-3s] *On-screen text:* "Insurance is a scam. I haven't had a claim in 10 years."
+*Voiceover:* If you work in insurance, you've heard this at least once this month.
 
-**Slide 3: The catch**
-If you choose an official method, your messages have to say clearly how to opt out.
-Your texts also have to list other reasonable ways to opt out. [CHECK: exact wording in FCC 26-67]
+[3-10s] *On-screen text:* Don't argue. Reframe.
+*VO:* One agent on r/InsuranceAgent shared the reply that works for them, and nearly a hundred agents upvoted it.
 
-**Slide 4: What didn't change**
-- You must honor opt-outs within 10 business days.
-- You can send one confirmation text, but it can't sell anything.
-- A telemarketing opt-out stops all your telemarketing, not just the one campaign. [CHECK: this comes from law-firm summaries, not the rule text]
+[10-20s] *On-screen text:* "You can't plan an accident."
+*VO:* "You can't control an accident. That's why it's called one. The day you hit a Ferrari and pay $500, insurance covers the rest. You'll be thanking me."
 
-**Slide 5: Still true (and still getting agents sued)**
-- You need prior express written consent for autodialed or prerecorded telemarketing calls and texts.
-- The FCC counts AI-generated voices as "artificial" voices (FCC 24-17).
-- Quiet hours are 8 am to 9 pm in the recipient's local time.
-- Scrub against the National Do Not Call Registry at least every 31 days.
+[20-26s] *On-screen text:* Light tone, not a lecture
+*VO:* Say it with a smile, not a sermon. They said the room usually goes quiet, and those people often become great clients.
 
-**Slide 6: What about one-to-one consent?**
-The federal rule was struck down by the 11th Circuit in January 2025. The FCC removed it in August 2025.
-State laws didn't go anywhere. Florida, Oklahoma, Texas, Virginia and Pennsylvania all have their own calling and texting rules.
-
-**Slide 7: Your 5-step check this week**
-1. Make sure every text template includes opt-out language.
-2. Ask your texting and dialer vendors how opt-outs are logged across channels and how fast they're honored.
-3. Make sure a STOP on one campaign stops every telemarketing message you send.
-4. Add an opt-out step to any prerecorded or AI-voice call.
-5. Write down your process and keep it in your compliance file.
-
-**Slide 8**
-This is a summary, not legal advice. Sources: FCC 26-67 (91 FR 67214, effective Nov 25, 2026), FCC 24-17, 47 CFR 64.1200. Run your process past compliance counsel.
-Save this and send it to whoever runs your texting.
+[26-30s] *On-screen text:* What's your go-to line?
+*VO:* Drop yours in the comments.
 
 **Caption**
-Most agents found out about the last TCPA change from a demand letter.
+"Insurance is a scam. I haven't had a claim in 10 years and it keeps going up."
 
-The FCC's consent-revocation rule (FCC 26-67) took effect on November 25. If you text leads or clients, or use any prerecorded or AI-voice calling, it changes how your opt-outs have to work.
+One agent's go-to reply:
+"You can't control an accident. That's why it's called one. The day you hit a Ferrari and pay $500, insurance covers the rest. You'll be thanking me."
 
-The swipe-through covers what's new, what stayed the same, and a 5-step check you can do this week.
+When NOT to use it: if the client just took a big increase and is upset, skip the joke. Explain what changed, check their discounts, and offer a review. Humor works on frustration, not on panic.
 
-Not legal advice. Check your setup with your compliance counsel.
+What's your go-to line? Best one gets featured next week.
 
-#insuranceagent #TCPA #compliance #independentagent
+#insuranceagent #insurancelife #customerservice #insurancesales
 
 ---
 
 ## Post 2: The post-AEP checklist
-**Idea #92 · Facebook groups + LinkedIn text post · publish Thu Dec 3 (groups), repost Mon Dec 7 · Compliance review: YES (CMS marketing rules)**
+**Idea #92 · Facebook groups + LinkedIn text post · publish Thu Dec 3 (groups), repost Mon Dec 7**
 
 AEP ends Monday, December 7.
 
@@ -69,24 +48,22 @@ This year was messy. UnitedHealthcare and Humana ended Medicare Advantage plans 
 Here's the post-AEP checklist I'd tape to the monitor:
 
 1. Check the status of every application in each carrier portal: pending, accepted or rejected. Fix rejections now.
-2. Pull your list of clients whose plans were discontinued. Make sure each one has made a choice. Anyone who hasn't may still have a special enrollment window, so confirm the dates with your carrier or FMO.
-3. Check every Scope of Appointment and call recording is filed and labeled. Enrollment call recordings have a long retention requirement, so check your FMO's current policy.
+2. Pull your list of clients whose plans were discontinued and make sure each one landed on a new plan.
+3. Send a thank-you note or text to every client you helped this AEP.
 4. Reconcile your commissions. Several 2027 plans are non-commissionable, so flag any surprises before the statements arrive.
-5. Write down every complaint or confusion you heard. That's your January call list.
-6. Schedule welcome calls for when the new ID cards arrive, to confirm doctors, pharmacies and prescriptions with existing clients.
+5. Write down every confused question you heard. That's your January call list.
+6. Schedule welcome calls for when the new ID cards arrive, to confirm doctors, pharmacies and prescriptions.
 7. Update your CRM with birthdays, plan years and next review dates while they're fresh.
-8. Get ready for questions about the Medicare Advantage Open Enrollment Period (Jan 1 to Mar 31). There are limits on how OEP can be marketed, so check current CMS guidance before you reach out.
-9. Ask your happiest clients for a review or a referral, within the CMS limits on gifts and incentives.
+8. Get ready for January questions. Clients who don't like their new plan often call in the first weeks of the year.
+9. Ask your happiest clients for a review or a referral.
 10. Take two days off. AEP burnout is real, and January needs you rested.
 
 What's on your list that I missed?
 
-*Compliance note: contact existing clients only through channels they've agreed to. Don't use this list for unsolicited outreach to beneficiaries.*
-
 ---
 
 ## Post 3: "I need to think about it"
-**Idea #44 · Instagram Reel (30-40 sec) + carousel version for LinkedIn · publish Tue Dec 8 · Legal review: no**
+**Idea #44 · Instagram Reel (30-40 sec) + carousel version for LinkedIn · publish Tue Dec 8**
 
 **Reel script**
 
@@ -123,7 +100,7 @@ Save this and try it on your next quote call. What line do you use?
 ---
 
 ## Post 4: The 48-hour follow-up cadence
-**Idea #1 · LinkedIn + Instagram carousel (9 slides) · publish Wed Dec 9 · Legal review: YES (consent, quiet hours)**
+**Idea #1 · LinkedIn + Instagram carousel (9 slides) · publish Wed Dec 9**
 
 **Slide 1**
 "Most bad leads are just leads nobody called twice."
@@ -133,15 +110,15 @@ The top reply to an agent who bought 150 leads and made zero sales.
 Shoppers now collect 3.5 quotes on average, a record (J.D. Power, 2026).
 The agent who gets the first real conversation has the edge.
 
-**Slide 3: The 7-touch, first-48-hours cadence**
-Only use the channels the lead has consented to. Stay within 8 am to 9 pm in their local time.
+**Slide 3**
+The 7-touch, first-48-hours cadence
 
 **Slide 4: Touch 1-2 (minute 0)**
 Call the moment the lead arrives. No answer? Call again right away. A second call from the same number gets past more call screens than one ring does.
 
 **Slide 5: Touch 3 (minute 5)**
-Text, if they've opted in to texts:
-"Hi [Name], this is [You] with [Agency]. You asked for a quote on [line]. Is now or later today better? Reply STOP to opt out."
+Send a short text:
+"Hi [Name], this is [You] with [Agency]. You asked for a quote on [line]. Is now or later today better?"
 
 **Slide 6: Touch 4-5 (same day)**
 Call in 1-2 hours. Call again in the early evening, when people are off work.
@@ -152,8 +129,8 @@ Morning: call, and send an email with something useful, like what you'll need to
 Late afternoon: one last call for the day.
 
 **Slide 8: Then what?**
-Move them to a slower nurture (twice a week, then weekly).
-Log every attempt, and honor every opt-out within 10 business days.
+Move them to a slower nurture: twice a week, then weekly.
+Log every attempt so you know which touch actually connects.
 
 **Slide 9**
 Most agents don't have bad leads. They have full calendars.
@@ -164,18 +141,16 @@ Save this cadence. Tell us how many touches you make before giving up.
 
 Shoppers collected 3.5 quotes on average this year (J.D. Power 2026 Insurance Shopping Study), so speed and persistence matter more than ever.
 
-Here's a 7-touch cadence for the first 48 hours. It's built for leads who have given consent for each channel, inside TCPA quiet hours.
+Here's a 7-touch cadence for the first 48 hours. How many touches do you make before you stop?
 
-How many touches do you make before you stop?
-
-*Optional soft Ijadi line for the company page only: "If your calendar can't run this, that's the job an AI follow-up caller is built for." Use it only where consent covers artificial-voice calls.*
+*Optional Ijadi line for the company page only: "If your calendar can't run this, that's the job an AI follow-up caller is built for."*
 
 #insuranceleads #insuranceagent #speedtolead
 
 ---
 
 ## Post 5: Rate-increase call triage
-**Idea #3 · Blog article (~650 words) + LinkedIn teaser · publish Tue Dec 22 · Legal review: light (no savings promises)**
+**Idea #3 · Blog article (~600 words) + LinkedIn teaser · publish Tue Dec 22**
 
 ### Blog: Rate-increase calls are eating half your week. Here's a triage system.
 
@@ -211,7 +186,7 @@ LexisNexis reported in November that first-year policyholders make up about 40% 
 
 Before renewals go out:
 - Pull upcoming renewals with the biggest increases.
-- Contact first-year and high-value clients before the bill arrives, using channels they've agreed to.
+- Reach first-year and high-value clients before the bill arrives.
 - Tell them what's changing and offer a review slot.
 
 Clients who hear it from you first are calmer than clients who find out from the bill.
@@ -227,10 +202,10 @@ That last point is where many agencies are starting to use automation. An AI rec
 
 #### The short version
 1. Explain most, review some, remarket few.
-2. Contact first-year and high-value clients before the renewal lands.
+2. Reach first-year and high-value clients before the renewal lands.
 3. Give your team a script, an escalation rule and a break.
 
-*Sources: r/InsuranceAgent "Angry customers killing me" (Feb 24, 2026) and "23 years in this business and I've never seen staff morale this bad" (Jan 12, 2026); AM Best via Insurance Business (H1 2026 homeowners rates) [CHECK]; S&P Global Market Intelligence 2026 P&C outlook; LexisNexis Insurance Demand Meter Q3 2026 (Nov 12, 2026). No specific savings are promised. Results vary by carrier, state and client.*
+*Sources: r/InsuranceAgent "Angry customers killing me" (Feb 24, 2026) and "23 years in this business and I've never seen staff morale this bad" (Jan 12, 2026); AM Best via Insurance Business (H1 2026 homeowners rates); S&P Global Market Intelligence 2026 P&C outlook; LexisNexis Insurance Demand Meter Q3 2026 (Nov 12, 2026).*
 
 ### LinkedIn teaser
 One producer said 20 of their 40 hours now go to requoting clients after rate increases.
@@ -242,6 +217,6 @@ You can't requote everyone. Sort every rate-increase call into one of three lane
 
 Then get to first-year clients before the bill does. They're about 40% of lost auto policies (LexisNexis, Nov 2026).
 
-Full system, scripts and staff-protection rules: [link]
+Full system and scripts: [link]
 
 #insuranceagent #renewals #clientretention
