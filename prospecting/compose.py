@@ -95,7 +95,7 @@ COST = [
     "In insurance, a missed ring is often a lost quote, and a slow callback can turn a loyal {lob} client into someone else's renewal.",
     "Those gaps tend to cost more than they look: shoppers move on to the next agency, and referrals dry up when people feel unheard.",
     "When {lob} shoppers can't get through, they rarely wait; the quote, the renewal and the referral usually go elsewhere.",
-    "For a {carrier_phrase} office, that can mean quotes landing with a competitor and renewals at risk before anyone notices.",
+    "For {carrier_phrase} office, that can mean quotes landing with a competitor and renewals at risk before anyone notices.",
 ]
 
 # Line 3: how Ijadi solves it.
@@ -164,11 +164,14 @@ def lob_phrase(c: Candidate) -> str:
 
 
 def carrier_phrase(c: Candidate) -> str:
+    """'an Allstate', 'a State Farm', 'an independent', 'a local'."""
     if c.carrier and c.carrier not in ("Independent", "Not stated"):
-        return c.carrier
-    if c.carrier == "Independent":
-        return "independent"
-    return "local"
+        word = c.carrier
+    elif c.carrier == "Independent":
+        word = "independent"
+    else:
+        word = "local"
+    return ("an " if word[0].lower() in "aeiou" else "a ") + word
 
 
 SUBJECTS = {

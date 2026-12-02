@@ -486,8 +486,23 @@ def reviews_from_dom(html: str, url: str, platform: str, today: date) -> list[Re
             m = _STAR_TEXT.search(text[:200])
             if m:
                 rating = _parse_star(m.group(1))
-        out.append(Review(text=text, url=url, platform=platform, date=d, rating=rating))
+        out.append(Review(text=_strip_dates(text), url=url, platform=platform, date=d, rating=rating))
     return out
+
+
+def _strip_dates(text: str) -> str:
+    """Drop date stamps from the start/end of a review block so excerpts
+    quote only what the reviewer wrote."""
+    for _ in range(3):
+        changed = False
+        for _, rx in _DATE_PATTERNS:
+            m = rx.search(text)
+            if m and (m.start() < 3 or m.end() > len(text) - 3):
+                text = (text[: m.start()] + text[m.end():]).strip(" -|·,:")
+                changed = True
+        if not changed:
+            break
+    return text.strip()
 
 
 def extract_reviews(html: str, url: str, platform: str, today: date) -> list[Review]:

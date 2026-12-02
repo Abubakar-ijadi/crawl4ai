@@ -120,8 +120,8 @@ class Settings:
 
     # Budget: stop discovery early enough to research, write and deliver
     # inside the workflow's 6-hour timeout.
-    discovery_budget_minutes: int = 150
-    total_budget_minutes: int = 320
+    discovery_budget_minutes: int = 100
+    total_budget_minutes: int = 170
     max_search_queries: int = 400
 
     # Sender (Run Settings)
@@ -145,7 +145,17 @@ class Settings:
     history_path: Path = REPO_ROOT / "prospects" / "history.csv"
     output_dir: Path = REPO_ROOT / "prospects" / "output"
     run_date: str = ""
-    deliver: bool = True
+    # "routine": write the Slack summary, canvas and CSV to files; the Claude
+    #            routine posts them with the Slack connector (default).
+    # "api":     post with SLACK_BOT_TOKEN / create the Google Sheet directly.
+    # "none":    dry run, files only, history untouched.
+    delivery: str = "routine"
+    runs_dir: Path = REPO_ROOT / "prospects" / "runs"
+
+    @property
+    def deliver(self) -> bool:
+        """True when this process itself posts to Slack / Google."""
+        return self.delivery == "api"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -173,7 +183,11 @@ class Settings:
 
         s.searxng_url = _env("SEARXNG_URL")
         s.allow_freemail = _env_bool("PROSPECT_ALLOW_FREEMAIL", False)
-        s.deliver = not _env_bool("PROSPECT_DRY_RUN", False)
+        s.delivery = _env("PROSPECT_DELIVERY", "routine").lower()
+        if s.delivery not in ("routine", "api", "none"):
+            s.delivery = "routine"
+        if _env_bool("PROSPECT_DRY_RUN", False):
+            s.delivery = "none"
 
         if _env("PROSPECT_HISTORY_PATH"):
             s.history_path = Path(_env("PROSPECT_HISTORY_PATH"))

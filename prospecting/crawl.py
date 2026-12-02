@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import random
 import time
 from collections import defaultdict
@@ -100,11 +101,15 @@ class Fetcher:
             SemaphoreDispatcher,
         )
 
+        # In a Claude cloud session all egress goes through the session proxy;
+        # Chromium does not pick HTTPS_PROXY up by itself.
+        proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
         browser_cfg = BrowserConfig(
             headless=True,
             user_agent=USER_AGENT,
             verbose=False,
             text_mode=True,  # skip images: faster and lighter on the sites
+            proxy_config={"server": proxy} if proxy else None,
         )
         self._run_config = CrawlerRunConfig(
             cache_mode=CacheMode.BYPASS,  # we cache in memory for the run

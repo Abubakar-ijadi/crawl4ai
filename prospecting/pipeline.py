@@ -346,15 +346,35 @@ class Pipeline:
         csv_path = deliver.write_csv(rows, s.output_dir / f"prospects-{s.run_date}.csv")
 
         sheet_url, sheet_err = (None, "dry run: Google Sheet not created")
+        table_lines = None
         if s.deliver and rows:
             sheet_url, sheet_err = deliver.create_sheet(rows, s)
         elif not rows:
             sheet_err = "no rows qualified, so no sheet was created"
+        if s.delivery == "routine":
+            # The routine session posts these files with the Slack connector.
+            runs_csv = deliver.write_csv(rows, s.runs_dir / f"prospects-{s.run_date}.csv")
+            (s.output_dir / f"canvas-{s.run_date}.md").write_text(
+                deliver.canvas_markdown(rows, s), encoding="utf-8"
+            )
+            pending = s.output_dir / "pending-history.csv"
+            pending.unlink(missing_ok=True)
+            if rows:
+                history_mod.append(pending, s.run_date, rows)
+            table_lines = [
+                f"*Prospect table (Slack canvas):* {deliver.CANVAS_PLACEHOLDER}",
+                f"*CSV:* {deliver.csv_repo_url(runs_csv.name)}",
+            ]
 
         summary = build_summary(
-            s, rows, self.stats, report, sheet_url, sheet_err, blocked, fetch_count, searcher
+            s, rows, self.stats, report, sheet_url, sheet_err, blocked, fetch_count, searcher,
+            table_lines=table_lines,
         )
         (s.output_dir / f"summary-{s.run_date}.md").write_text(summary, encoding="utf-8")
+        if s.delivery == "routine":
+            (s.output_dir / f"slack-summary-{s.run_date}.md").write_text(
+                deliver.to_standard_markdown(summary), encoding="utf-8"
+            )
         slack = deliver.SlackResult()
         if s.deliver:
             slack = deliver.post_summary(s, summary, csv_path if rows else None)
@@ -421,7 +441,8 @@ def _strip_tags(html: str) -> str:
 
 
 def build_summary(
-    s: Settings, rows, stats: Stats, report: QAReport, sheet_url, sheet_err, blocked, fetch_count, searcher
+    s: Settings, rows, stats: Stats, report: QAReport, sheet_url, sheet_err, blocked, fetch_count, searcher,
+    table_lines: Optional[list[str]] = None,
 ) -> str:
     out: list[str] = []
     if not s.company_address:
@@ -439,7 +460,10 @@ def build_summary(
         )
     else:
         out.append(f"*Total:* {n} new prospects (none sent before).")
-    out.append(f"*Sheet:* {sheet_url}" if sheet_url else f"*Sheet:* not created — {sheet_err}")
+    if table_lines:
+        out.append("\n".join(table_lines))
+    else:
+        out.append(f"*Sheet:* {sheet_url}" if sheet_url else f"*Sheet:* not created — {sheet_err}")
 
     if rows:
         states = Counter(c.state for c in rows)
@@ -535,7 +559,32 @@ def _shortfall_reason(s: Settings, stats: Stats, n: int) -> str:
 
 
 # ---------------------------------------------------------------------------
+def record_history(settings: Settings) -> int:
+    """Routine step after Slack posting succeeded: move pending rows into
+    prospects/history.csv so they are never sent again."""
+    pending = settings.output_dir / "pending-history.csv"
+    if not pending.exists():
+        print("no pending-history.csv: nothing to record")
+        return 0
+    import csv as _csv
+
+    with pending.open(newline="", encoding="utf-8") as f:
+        rows = list(_csv.DictReader(f))
+    new_file = not settings.history_path.exists() or settings.history_path.stat().st_size == 0
+    settings.history_path.parent.mkdir(parents=True, exist_ok=True)
+    with settings.history_path.open("a", newline="", encoding="utf-8") as f:
+        w = _csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else [])
+        if new_file and rows:
+            w.writeheader()
+        w.writerows(rows)
+    pending.unlink()
+    print(f"recorded {len(rows)} prospects in {settings.history_path}")
+    return 0
+
+
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "record-history":
+        return record_history(Settings.from_env())
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout
     )
@@ -548,6 +597,9 @@ def main() -> int:
     except Exception as exc:
         tb = traceback.format_exc()
         log.error("pipeline failed:\n%s", tb)
+        (settings.output_dir / "failure.txt").write_text(
+            f"{type(exc).__name__}: {str(exc)[:500]}\n\n{tb[-3000:]}", encoding="utf-8"
+        )
         if settings.deliver:
             errs = deliver.post_alert(
                 settings,

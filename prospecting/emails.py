@@ -138,6 +138,13 @@ def syntax_ok(email: str) -> bool:
 
 @lru_cache(maxsize=4096)
 def has_mx(domain: str) -> bool:
+    """True when the domain publishes an MX record (no SMTP probing).
+
+    Tries DNS-over-HTTPS (Google, then Cloudflare) because a cloud session's
+    local DNS may be intercepted, then falls back to dnspython."""
+    verdict = _mx_over_https(domain)
+    if verdict is not None:
+        return verdict
     try:
         import dns.resolver
 
@@ -145,6 +152,26 @@ def has_mx(domain: str) -> bool:
         return any(str(r.exchange).strip(".") for r in answers)
     except Exception:
         return False
+
+
+def _mx_over_https(domain: str) -> bool | None:
+    import httpx
+
+    for url, headers in (
+        ("https://dns.google/resolve", {}),
+        ("https://cloudflare-dns.com/dns-query", {"accept": "application/dns-json"}),
+    ):
+        try:
+            r = httpx.get(url, params={"name": domain, "type": "MX"}, headers=headers, timeout=15)
+            r.raise_for_status()
+            data = r.json()
+        except Exception:
+            continue
+        if data.get("Status") not in (0, 3):  # 0 NOERROR, 3 NXDOMAIN
+            continue
+        answers = [a for a in data.get("Answer", []) if a.get("type") == 15]
+        return any(str(a.get("data", "")).split()[-1].strip(".") for a in answers)
+    return None
 
 
 def classify_hits(

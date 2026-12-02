@@ -247,3 +247,70 @@ def _slack_err(exc: Exception) -> str:
         except Exception:
             pass
     return str(exc)[:200]
+
+
+# ---------------------------------------------------------------------------
+# Routine delivery: files the Claude routine posts with the Slack connector
+# ---------------------------------------------------------------------------
+CANVAS_PLACEHOLDER = "CANVAS_URL"
+REPO_WEB = "https://github.com/Abubakar-ijadi/crawl4ai"
+
+
+def csv_repo_url(filename: str) -> str:
+    import os
+
+    branch = os.environ.get("PROSPECT_GIT_BRANCH", "claude/wonderful-bohr-0gncmj")
+    return f"{REPO_WEB}/blob/{branch}/prospects/runs/{filename}"
+
+
+def to_standard_markdown(slack_mrkdwn: str) -> str:
+    """Slack mrkdwn (*bold*) -> standard markdown (**bold**) for the connector."""
+    import re
+
+    return re.sub(r"(?<![*\w])\*([^*\n]+?)\*(?![*\w])", r"**\1**", slack_mrkdwn)
+
+
+def _cell(text) -> str:
+    return str(text if text not in (None, "") else "n/a").replace("\n", " ").strip()
+
+
+def canvas_markdown(cands: list[Candidate], settings: Settings) -> str:
+    """One section per prospect, ranked by Pain Score: the review copy of the
+    Sheet, readable in Slack. Follows Slack canvas markdown rules (no code or
+    headings inside lists)."""
+    out = [
+        f"Ranked by Pain Score. Run date {settings.run_date}. "
+        f"{len(cands)} prospects. **No emails have been sent.**",
+        "",
+    ]
+    if not settings.company_address:
+        out += [
+            "::: {.callout}",
+            "COMPANY_ADDRESS is not set, so every footer ends with "
+            "[MAILING ADDRESS REQUIRED BEFORE SENDING]. These emails cannot be sent yet.",
+            ":::",
+            "",
+        ]
+    for i, c in enumerate(cands, 1):
+        e = c.chosen_email
+        platforms = ", ".join(
+            f"{p.platform} {p.rating if p.rating is not None else 'n/a'}★ ({p.review_count if p.review_count is not None else 'n/a'} reviews)"
+            for p in c.platforms
+        )
+        out += [
+            "---",
+            f"## {i}. {_cell(c.agency_name)} (Pain {c.pain_score})",
+            "",
+            f"- **Agent:** {_cell(c.agent_name)} · **Carrier:** {_cell(c.carrier)} · **Location:** {_cell(c.city)}, {_cell(c.state)}",
+            f"- **Website:** {_cell(c.website)} · **Phone:** {_cell(c.phone)}",
+            f"- **Email:** {e.email if e else 'n/a'} ({e.confidence if e else 'n/a'}) · [email source]({e.source_url if e else ''})",
+            f"- **Reviews:** {platforms} · **Call complaints:** {len(c.complaints)} · **Issues:** {'; '.join(c.issue_categories)}",
+        ]
+        for comp in c.complaints[:2]:
+            out.append(
+                f"- **Evidence:** “{_cell(comp.excerpt)}” · [{comp.review.platform}, {comp.review.date.isoformat()}]({comp.review.url})"
+            )
+        out += [f"- **Research:** {_cell(c.summary)}", "", f"**Subject:** {c.subject}", ""]
+        out += ["> " + line if line else ">" for line in c.body.split("\n")]
+        out.append("")
+    return "\n".join(out)

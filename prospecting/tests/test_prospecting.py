@@ -113,6 +113,7 @@ def test_dom_reviews_bbb():
     cats = {c for comp in comps for c in comp.categories}
     assert "long hold" in cats and "no follow-up on quote or claim" in cats
     assert all(comp.review.rating and comp.review.rating <= 2 for comp in comps)
+    assert all(not comp.excerpt[:1].isdigit() for comp in comps)  # no date stamp in quotes
 
 
 # ------------------------------------------------------------------ candidates
@@ -349,7 +350,7 @@ class FakeSearcher:
         ]
 
 
-def test_pipeline_end_to_end_offline(tmp_path, monkeypatch):
+def _fake_world(monkeypatch):
     from prospecting import pipeline as pl
 
     bbb = "https://www.bbb.org/us/id/sandpoint/profile/insurance-agency/lakeside-1296-1"
@@ -369,11 +370,15 @@ def test_pipeline_end_to_end_offline(tmp_path, monkeypatch):
     ]
     monkeypatch.setattr(pl, "Fetcher", lambda: FakeFetcher(pages))
     monkeypatch.setattr(pl, "Searcher", FakeSearcher)
+    return pl
 
+
+def test_pipeline_end_to_end_offline(tmp_path, monkeypatch):
+    pl = _fake_world(monkeypatch)
     s = _settings(
         history_path=tmp_path / "history.csv",
         output_dir=tmp_path / "out",
-        deliver=False,
+        delivery="none",
         max_search_queries=3,
     )
     result = asyncio.run(pl.Pipeline(s).run())
@@ -429,3 +434,30 @@ def test_slack_posts_channel_and_dm_with_links(tmp_path, monkeypatch):
     assert ("file", "C123") in fake.calls and ("file", "D999") in fake.calls
     updates = [c for c in fake.calls if c[0] == "update"]
     assert len(updates) == 2 and all(res.channel_link in u[2] and res.dm_link in u[2] for u in updates)
+
+
+def test_routine_mode_writes_slack_files_and_records_history_later(tmp_path, monkeypatch):
+    pl = _fake_world(monkeypatch)
+    s = _settings(
+        history_path=tmp_path / "history.csv",
+        output_dir=tmp_path / "out",
+        runs_dir=tmp_path / "runs",
+        delivery="routine",
+        max_search_queries=3,
+    )
+    result = asyncio.run(pl.Pipeline(s).run())
+    assert result["delivered"] == 2
+    out = tmp_path / "out"
+    slack_md = (out / "slack-summary-2026-12-06.md").read_text()
+    assert "**Prospect table (Slack canvas):** CANVAS_URL" in slack_md
+    assert "prospects/runs/prospects-2026-12-06.csv" in slack_md
+    assert "*Total" not in slack_md and "**Shortfall" in slack_md
+    canvas = (out / "canvas-2026-12-06.md").read_text()
+    assert canvas.count("\n## ") == 2 and "**Subject:**" in canvas and "> Hi" in canvas
+    assert (tmp_path / "runs" / "prospects-2026-12-06.csv").exists()
+    # history only changes after the routine confirms the Slack posts
+    assert not (tmp_path / "history.csv").exists()
+    assert pl.record_history(s) == 0
+    h = History.load(tmp_path / "history.csv")
+    assert h.rows == 2
+    assert not (out / "pending-history.csv").exists()
