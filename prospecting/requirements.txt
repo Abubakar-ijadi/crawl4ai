@@ -1,0 +1,11 @@
+# Free, open-source dependencies for the prospecting pipeline.
+# crawl4ai itself is installed from this repository (pip install -e .).
+ddgs>=9.0
+email-validator>=2.1
+dnspython>=2.6
+gspread>=6.0,<7
+google-auth>=2.29
+slack_sdk>=3.27
+beautifulsoup4>=4.12
+lxml>=5.3
+httpx>=0.27

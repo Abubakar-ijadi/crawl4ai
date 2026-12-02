@@ -1,0 +1,16 @@
+# Minimal self-hosted SearXNG for the weekly prospecting run.
+# The workflow copies this file, replaces the secret placeholder with a random
+# value, and starts the container on localhost:8888 for the duration of the run.
+use_default_settings: true
+server:
+  secret_key: "__SEARXNG_SECRET__"
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
+ui:
+  static_use_hash: true

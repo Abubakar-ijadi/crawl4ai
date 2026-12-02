@@ -1,0 +1,161 @@
+name: Insurance prospecting (weekly)
+
+# Every Sunday at 10:00 PM America/New_York.
+# GitHub cron runs in UTC, so both candidate times are scheduled and the guard
+# job lets exactly one through: 02:00 UTC Monday during EDT, 03:00 UTC during EST.
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: research and write files, but skip Google Sheets, Slack and history"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: insurance-prospecting
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        name: Only one of the two UTC schedules runs each week
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then
+            echo "Manual run: continuing."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          zone=$(TZ=America/New_York date +%Z)
+          echo "New York is on $zone; this trigger is '$SCHEDULE'."
+          if { [ "$zone" = "EDT" ] && [ "$SCHEDULE" = "0 2 * * 1" ]; } || \
+             { [ "$zone" = "EST" ] && [ "$SCHEDULE" = "0 3 * * 1" ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not this week's slot; skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  prospect:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+      SLACK_USER_ID: ${{ secrets.SLACK_USER_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID }}
+      GOOGLE_SHARE_EMAILS: ${{ vars.GOOGLE_SHARE_EMAILS }}
+      SENDER_NAME: ${{ vars.SENDER_NAME }}
+      SENDER_TITLE: ${{ vars.SENDER_TITLE }}
+      COMPANY_ADDRESS: ${{ vars.COMPANY_ADDRESS }}
+      PROSPECT_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      SEARXNG_URL: http://localhost:8888
+      PYTHONUNBUFFERED: "1"
+      CRAWL4AI_NO_CLOUD_NOTICE: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set run date (America/New_York)
+        run: echo "PROSPECT_RUN_DATE=$(TZ=America/New_York date +%F)" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install crawl4ai (this repo) and pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install -r prospecting/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Start self-hosted SearXNG (free metasearch)
+        continue-on-error: true  # the pipeline falls back to ddgs
+        run: |
+          mkdir -p "$RUNNER_TEMP/searxng"
+          sed "s/__SEARXNG_SECRET__/$(openssl rand -hex 32)/" prospecting/searxng/settings.yml \
+            > "$RUNNER_TEMP/searxng/settings.yml"
+          docker run -d --name searxng -p 8888:8080 \
+            -v "$RUNNER_TEMP/searxng:/etc/searxng" \
+            -e SEARXNG_BASE_URL=http://localhost:8888/ \
+            searxng/searxng:latest
+          for i in $(seq 1 30); do
+            if curl -fsS "http://localhost:8888/search?q=insurance&format=json" > /dev/null; then
+              echo "SearXNG is up"; exit 0
+            fi
+            sleep 3
+          done
+          echo "SearXNG did not start; continuing with ddgs only"
+          docker logs searxng | tail -50 || true
+          exit 1
+
+      - name: Run prospecting pipeline
+        id: run
+        run: python -m prospecting.pipeline
+
+      - name: Upload run output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prospects-${{ env.PROSPECT_RUN_DATE }}
+          path: prospects/output/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Commit prospects/history.csv
+        if: always() && env.PROSPECT_DRY_RUN != 'true'
+        run: |
+          if git diff --quiet -- prospects/history.csv; then
+            echo "history.csv unchanged"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prospects/history.csv
+          git commit -m "prospects: add ${PROSPECT_RUN_DATE} prospects to history"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push history.csv"
+          exit 1
+
+      - name: Alert Slack if the run failed
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "${{ steps.run.outcome }}" = "failure" ] && [ -f prospects/output/slack-alert-sent ]; then
+            echo "The pipeline already posted the failure reason to Slack."
+            exit 0
+          fi
+          if [ -z "$SLACK_BOT_TOKEN" ]; then
+            echo "::error::SLACK_BOT_TOKEN is not set; cannot post the failure alert."
+            exit 1
+          fi
+          text=":x: *Insurance prospecting run did not complete (${PROSPECT_RUN_DATE:-unknown date}).* Failed step: ${{ steps.run.outcome == 'failure' && 'the pipeline' || 'setup, Slack delivery or the history commit' }}. Check the log: ${RUN_URL}"
+          for target in "$SLACK_CHANNEL_ID" "$SLACK_USER_ID"; do
+            [ -z "$target" ] && continue
+            curl -sS -X POST https://slack.com/api/chat.postMessage \
+              -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              -H "Content-Type: application/json; charset=utf-8" \
+              --data "$(python -c 'import json,sys; print(json.dumps({"channel": sys.argv[1], "text": sys.argv[2]}))' "$target" "$text")"
+            echo
+          done
